@@ -25,6 +25,8 @@ def is_happy_active(completed_at, now, duration_seconds=HAPPY_DURATION_SECONDS):
     """True jika tugas baru saja selesai (kurang dari duration_seconds yang lalu)."""
     if completed_at is None:
         return False
+    if duration_seconds <= 0:
+        return False
     elapsed = (now - completed_at).total_seconds()
     return 0 <= elapsed < duration_seconds
 

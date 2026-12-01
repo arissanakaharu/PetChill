@@ -45,7 +45,10 @@ class TestHappyActive(unittest.TestCase):
 
     def test_future_completion_is_not_happy(self):
         self.assertFalse(pet.is_happy_active(at(seconds=10), T0))
-
+        
+    def test_non_positive_duration_is_never_happy(self):
+        self.assertFalse(pet.is_happy_active(T0, T0, duration_seconds=0))
+        self.assertFalse(pet.is_happy_active(T0, T0, duration_seconds=-5))
 
 class TestResolvePetState(unittest.TestCase):
     def test_idle_by_default(self):
