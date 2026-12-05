@@ -54,3 +54,25 @@ def get_deadline_reminders(data, now): # mendefinisikan fungsi untuk reminder de
     if sorted_reminders: # jika list reminder ada isinya, akan di return elemen paling pertama
         return sorted_reminders[0]
     return None # jika list kosong (tidak ada reminder), fungsi akan mengembalikan None
+
+def get_deadline_message(reminder): # mendefinisikan fungsi untuk menampilkan teks
+    if reminder is None:
+        return "Aman bro, belum ada tugas yang manggil-manggil 👀" 
+
+    title = reminder["title"] # mengambil judul tugas dari sebuah reminder
+    urgency = reminder["urgency"] # mengambil tingkat urgensi dari sebuah reminder
+
+    if urgency == 0:
+        return f"Not me seeing {title} masih belom kelar 💀"
+
+    elif urgency == 1:
+        return f"Hari ini deadline {title}, gas submit sebelum lupa!"
+
+    elif urgency == 2:
+        return f"Besok deadline {title}! Jangan bilang baru mau mulai 😭"
+
+    elif urgency == 3:
+        return f"Deadline {title} 2 hari lagi?? Chat, we're cooked 💀"
+
+    elif urgency == 4:
+        return f"Hei, deadline {title} 3 hari lagi, lock in yuk 🔥"
