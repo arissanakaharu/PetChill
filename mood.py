@@ -18,7 +18,7 @@ MOOD_GREETINGS = {
     "stressed": "Tarik napas dulu! It's okay, kita coba selesain one by one, gak perlu semua sekaligus!",
 }
 
-DEFAULT_MOOD = {"current": None, "updated_at": None}
+DEFAULT_MOOD = {"value": None, "updated_at": None}
 
 # Mengambil bagian mood dari data; perbaiki otomatis jika belum ada/rusak
 def _mood(data):
@@ -41,7 +41,7 @@ def _normalize_mood(mood):
 # Mengosongkan mood saat ini (mood check-in bersifat opsional)
 def clear_mood(data):
     state = _mood(data)
-    state["current"] = None
+    state["value"] = None
     state["updated_at"] = None
     return data
 
@@ -55,7 +55,7 @@ def set_mood(data, mood, now=None):
         return data
 
     state = _mood(data)
-    state["current"] = normalized
+    state["value"] = normalized
     state["updated_at"] = (now or datetime.now()).isoformat()
     return data
 
@@ -64,7 +64,7 @@ def get_mood(data):
     raw = data.get("mood")
     if not isinstance(raw, dict):
         return None
-    return _normalize_mood(raw.get("current"))
+    return _normalize_mood(raw.get("value"))
 
 # Mengembalikan teks sapaan untuk label mood tertentu, atau sapaan default
 def get_greeting_for_mood(mood):

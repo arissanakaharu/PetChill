@@ -16,6 +16,7 @@ class TestMood(unittest.TestCase):
             d = mood.set_mood({}, label, T0)
             expected = label.strip().lower()
             self.assertEqual(mood.get_mood(d), expected)
+            self.assertEqual(d["mood"]["value"], expected)
             self.assertEqual(mood.get_greeting(d), mood.MOOD_GREETINGS[expected])
             self.assertEqual(d["mood"]["updated_at"], T0.isoformat())
 
@@ -29,6 +30,7 @@ class TestMood(unittest.TestCase):
         d = mood.set_mood({}, "tired", T0)
         d = mood.clear_mood(d)
         self.assertIsNone(mood.get_mood(d))
+        self.assertIsNone(d["mood"]["value"])
         self.assertIsNone(d["mood"]["updated_at"])
         self.assertEqual(mood.get_greeting(d), mood.DEFAULT_GREETING)
 
