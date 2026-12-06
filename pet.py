@@ -4,9 +4,9 @@ HAPPY_DURATION_SECONDS = 4  # lama pet senang setelah tugas selesai
 
 PET_IMAGES = { #nama file nanti diganti
     "idle": "pet_idle.gif",
-    "listening": "pet_listening.gif",
-    "happy": "pet_happy.gif",
-    "rest": "pet_rest.gif",
+    "listening": "listening.gif",
+    "happy": "happy.gif",
+    "rest": "sleep.gif",
 }
 
 
