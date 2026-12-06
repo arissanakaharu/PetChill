@@ -6,7 +6,7 @@ PET_IMAGES = { #nama file nanti diganti
     "idle": "pet_idle.gif",
     "listening": "listening.gif",
     "happy": "happy.gif",
-    "rest": "rest.gif",
+    "rest": "sleep.gif",
 }
 
 
