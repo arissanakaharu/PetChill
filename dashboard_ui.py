@@ -451,6 +451,22 @@ def create_dashboard(page, deadline_message, data):
         ],
     )
 
+
+def create_dashboard(pet_view=None, focus_card=None, extra_controls=None):
+    pet_view = pet_view or PetView()
+    focus_card = focus_card or FocusCard()
+
+    controls = [pet_view.control, focus_card.control]
+    if extra_controls:
+        controls.extend(extra_controls)
+
+    content = ft.Column(
+        controls=controls,
+        spacing=24,
+        alignment=ft.MainAxisAlignment.CENTER,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+    )
+
     dashboard = ft.Container(
         content=dashboard_stack,
         expand=True,
