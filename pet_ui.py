@@ -6,18 +6,38 @@ import flet.canvas as cv
 import pet
 
 # ===== ukuran dan warna (samakan dengan desain Figma) =====
-STAGE_SIZE = 340      # lebar area pet
-STAGE_HEIGHT = 272    # tinggi area pet
-PET_SIZE = 340        # ukuran gambar pet_idle (432x432)
-PET_ALT_SIZE = 302    # ukuran gambar state lain (384x384) agar skala piksel sama
+STAGE_SIZE = 340          # lebar area pet
+STAGE_HEIGHT = 288        # tinggi area pet
+PET_SIZE = 342            # ukuran gambar 432x432 (skala 19/24)
+PET_ALT_SIZE = 304        # ukuran gambar 384x384 (skala 19/24 yang persis sama)
+BUBBLE_MAX_WIDTH = 500    # lebar area bubble agar teks tidak mudah memaksa pindah baris
+BUBBLE_SLOT_HEIGHT = 80   # tinggi tetap slot bubble agar posisi panda tidak bergeser
 GLOW_COLOR = "#59465342"
-PLATFORM_COLOR = "#465342" 
+PLATFORM_COLOR = "#465342"
 HINT_BG_COLOR = "#6F8468"
 HINT_TEXT_COLOR = "#0E140D"
 
+# Titik jangkar posisi duduk panda (ukuran_kanvas, tengah_x_kaki, bawah_y_kaki)
+# untuk setiap GIF dari pet.py (idle, listening, happy, rest) supaya badan & kaki
+# panda tetap duduk diam di tempat yang sama persis seperti state "idle".
+SPRITE_SCALE = PET_SIZE / 432
+ANCHOR_X = STAGE_SIZE / 2
+ANCHOR_BOTTOM_Y = 263
+
+IMAGE_ANCHORS = {
+    "pet_idle.gif":      (432, 215.5, 365),
+    "listening.gif":     (384, 173.5, 347),
+    "pet_listening.gif": (384, 173.5, 347),
+    "happy.gif":         (384, 191.5, 347),
+    "pet_happy.gif":     (384, 191.5, 347),
+    "sleep.gif":         (384, 167.5, 347),
+    "pet_rest.gif":      (384, 167.5, 347),
+    "rest.gif":          (384, 167.5, 347),
+}
+
 STATE_MESSAGES = {
-    "idle": "Pelan-pelan saja ya.",
-    "listening": "Aku dengerin. Tulis pelan-pelan saja.",
+    "idle": "Halo, kamu lagi apa hari ini?",
+    "listening": "Aku dengerin kokk. Coba tulis pelan-pelan...",
     "happy": "Satu tugas selesai. Pelan tapi pasti!",
     "rest": "Sudah cukup lama fokus. Jeda sebentar, yuk?",
 }
@@ -31,8 +51,16 @@ def image_for_state(state):
     return pet.get_pet_image("idle")
 
 
-def _size_for_image(src):
-    return PET_SIZE if src == "pet_idle.gif" else PET_ALT_SIZE
+def _layout_for_image(src):
+    """Menghitung (size, left, top) agar posisi duduk panda selalu sejajar dengan idle."""
+    canvas_size, paw_cx, paw_bottom = IMAGE_ANCHORS.get(
+        src, IMAGE_ANCHORS["pet_idle.gif"]
+    )
+    size = round(canvas_size * SPRITE_SCALE)
+    scale = size / canvas_size
+    left = round(ANCHOR_X - paw_cx * scale)
+    top = round(ANCHOR_BOTTOM_Y - paw_bottom * scale)
+    return size, left, top
 
 
 def _create_bubble_tail():
@@ -80,7 +108,7 @@ class PetView:
         self.state = None
 
         initial_src = image_for_state("idle")
-        initial_size = _size_for_image(initial_src)
+        initial_size, initial_left, initial_top = _layout_for_image(initial_src)
         self._image = ft.Image(
             src=initial_src,
             width=initial_size,
@@ -94,7 +122,7 @@ class PetView:
             border_radius=122,
             border=ft.Border.all(1.5, "#33B8D8A8"),
             left=(STAGE_SIZE - 244) // 2,
-            top=12,
+            top=28,
             shadow=ft.BoxShadow(
                 blur_radius=18,
                 spread_radius=1,
@@ -108,21 +136,20 @@ class PetView:
             bgcolor=PLATFORM_COLOR,
             border_radius=100,
             left=(STAGE_SIZE - 250) // 2,
-            top=222,
+            top=238,
         )
-        pet_click = ft.Container(
+        self._pet_box = ft.Container(
             content=self._image,
-            width=PET_SIZE,
-            height=PET_SIZE,
-            alignment=ft.Alignment.CENTER,
-            left=0,
-            top=-42,
+            width=initial_size,
+            height=initial_size,
+            left=initial_left,
+            top=initial_top,
             on_click=on_click,
         )
         stage = ft.Stack(
             width=STAGE_SIZE,
             height=STAGE_HEIGHT,
-            controls=[glow, platform, pet_click],
+            controls=[glow, platform, self._pet_box],
         )
 
         self._bubble_text = ft.Text(
@@ -149,7 +176,15 @@ class PetView:
         bubble = ft.Column(
             controls=[bubble_box, _create_bubble_tail()],
             spacing=0,
+            tight=True,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+        bubble_slot = ft.Container(
+            content=bubble,
+            width=BUBBLE_MAX_WIDTH,
+            height=BUBBLE_SLOT_HEIGHT,
+            alignment=ft.Alignment.BOTTOM_CENTER,
+            margin=ft.Margin(top=0, bottom=-14, left=0, right=0),
         )
 
         hint = ft.Container(
@@ -173,9 +208,10 @@ class PetView:
         )
 
         self.control = ft.Column(
-            controls=[bubble, stage, hint],
+            controls=[bubble_slot, stage, hint],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=0,
+            tight=True,
         )
 
     def show(self, state, message):
@@ -183,8 +219,12 @@ class PetView:
         if state != self.state:
             self.state = state
             src = image_for_state(state)
-            size = _size_for_image(src)
+            size, left, top = _layout_for_image(src)
             self._image.src = src  # hanya diganti jika berubah, supaya GIF tidak berkedip
             self._image.width = size
             self._image.height = size
+            self._pet_box.width = size
+            self._pet_box.height = size
+            self._pet_box.left = left
+            self._pet_box.top = top
         self._bubble_text.value = message
