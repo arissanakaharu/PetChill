@@ -1,197 +1,462 @@
 import flet as ft
+from datetime import datetime
 
-def create_dashboard():
+from focus_ui import FocusCard, PetFocusController
+from pet_ui import PetView, STATE_MESSAGES
+from journal_ui import create_journal_menu
+from journal import add_journal, get_journal, delete_journal
+from storage import save_data
 
-    pet_decoration = ft.Stack(
-        width=400,
-        height=400,
-        alignment=ft.Alignment.CENTER,
-        controls=[
-            ft.Container(
-                width=270,
-                height=270,
-                bgcolor="#465342",
-                border_radius=200,
-                opacity=0.3,
-                shadow=ft.BoxShadow(
-                    blur_radius=8,
-                    spread_radius=5,
-                    color="#80FFFFFF",
-                    offset=ft.Offset(0,0),
-                )
-            ),
-            ft.Container(
-                width=260,
-                height=55,
-                bgcolor="#465342",
-                border_radius=100,
-                top=280,
-                left=70,
-            ),
-        ],
-    )
 
-    content = ft.Column(
-        controls=[
-            ft.Container(
-                content=ft.Text(
-                    "Deadline reminder",
-                    color="#000000",
-                    text_align=ft.TextAlign.CENTER,
-                    weight=ft.FontWeight.BOLD,
-                ),
-                margin=ft.Margin(top=0, bottom=-20, left=0, right=0),
-                bgcolor="#FFFFFF",
-                padding=10,
-                border_radius=20,
-                border=ft.Border.all(4, "#000000"),
-                width=300,
-                shadow=ft.BoxShadow(
-                    blur_radius=8,
-                    spread_radius=2,
-                    color="#80000000",
-                    offset=ft.Offset(4,4),
-                )
-            ),
-            ft.Column(
-                controls=[
-                    ft.Stack(
-                        width=400,
-                        height=400,
-                        alignment=ft.Alignment.CENTER,
-                        controls=[
-                            pet_decoration,
-                            ft.Image(
-                                src="pet_idle.gif",
-                                width=400,
-                                height=400,
-                                margin=ft.Margin(top=-40, bottom=0, left=0, right=0),
-                            ),
-                        ],
-                    ),
-                    ft.Container(
-                        ft.Text(
-                            "Ketuk pet untuk membuka menu",
-                            color="#000000",
-                            size=12,
-                            text_align=ft.TextAlign.CENTER,
-                            weight=ft.FontWeight.BOLD,
-                        ),
-                        bgcolor="#6F8468",
-                        padding=7,
-                        border_radius=10,
-                        shadow=ft.BoxShadow(
-                            blur_radius=8,
-                            spread_radius=2,
-                            color="#80000000",
-                            offset=ft.Offset(4,4),
-                        ),
-                    ),
-                ],
-                spacing=-50,
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            ),
-            ft.Container(
-                content=ft.Row(
-                    controls=[
-                        ft.Column(
-                            controls=[
-                                ft.Text(
-                                    "Waktu Fokus",
-                                    weight=ft.FontWeight.BOLD,
-                                ),
-                                ft.Text(
-                                    "00:00",
-                                    size=30,
-                                    weight=ft.FontWeight.BOLD,
-                                ),
-                            ],
-                            spacing=5,
-                            horizontal_alignment=ft.CrossAxisAlignment.START,
-                        ),
-                        ft.Row(
-                            controls=[
-                                ft.Button(
-                                    content=ft.Text(
-                                        "Mulai Fokus",
-                                        weight=ft.FontWeight.BOLD,
-                                    ),
-                                    style=ft.ButtonStyle(
-                                        color="#313E2D",
-                                        bgcolor="#92BC83"
-                                    ),
-                                ),
-                                ft.Button(
-                                    content=ft.Text(
-                                        "Akhiri Fokus",
-                                        weight=ft.FontWeight.BOLD,
-                                    ),
-                                    style=ft.ButtonStyle(
-                                        color="#FFFFFF",
-                                        bgcolor="transparent",
-                                        side=ft.BorderSide(
-                                            width=1,
-                                            color="#FFFFFF",
-                                        ),
-                                    ),
-                                ),
-                            ],
-                            spacing=10,
-                        ),
-                    ],
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                ),
-                margin=ft.Margin(top=30, bottom=0, left=0, right=0),
-                bgcolor="#4C5A47",
-                padding=10,
-                border_radius=20,
-                width=600,
-                shadow=ft.BoxShadow(
-                    blur_radius=8,
-                    spread_radius=2,
-                    color="#80000000",
-                    offset=ft.Offset(4,4),
-                ),
-            ),
-        ],
-        spacing=5,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-    )
+BG_COLOR = "#313E2D"
 
-    background_pattern = ft.GridView(
+
+def create_background_pattern():
+    return ft.GridView(
         expand=True,
-        max_extent=80,
+        max_extent=88,
         child_aspect_ratio=1,
-        spacing=5,
-        run_spacing=5,
+        spacing=10,
+        run_spacing=10,
+        padding=0,
         controls=[
             ft.Image(
                 src="Bamboo-outline-64x64px.png",
                 width=64,
                 height=64,
-                opacity=0.4,
+                opacity=0.35,
+                fit=ft.BoxFit.CONTAIN,
             )
-            for _ in range(200)
+            for _ in range(300)
+        ],
+    )
+
+
+def create_dashboard(page, deadline_message, data):
+
+    # ===== PET DAN FOCUS TRACKER =====
+    pet_view = PetView()
+    focus_card = FocusCard()
+
+    ui_state = {
+        "is_journaling": False,
+        "task_completed_at": None,
+    }
+
+    # ===== DEADLINE REMINDER =====
+    reminder_text = ft.Text(
+        deadline_message,
+        color="#000000",
+        text_align=ft.TextAlign.CENTER,
+        weight=ft.FontWeight.BOLD,
+    )
+
+    # ===== JURNAL =====
+    def save_journal(content):
+        if not content or not content.strip():
+            return
+
+        add_journal(data, content, datetime.now())
+        save_data(data)
+
+    def get_journal_list():
+        return get_journal(data)
+
+    def delete_journal_entry(journal_id):
+        delete_journal(data, journal_id)
+        save_data(data)
+
+    journal_visible = False
+
+    def open_journal(e=None):
+        nonlocal journal_visible
+
+        journal_visible = not journal_visible
+        journal_menu.visible = journal_visible
+        journal_panel.visible = journal_visible
+
+        page.update()
+
+    def close_journal(e=None):
+        nonlocal journal_visible
+
+        journal_visible = False
+        journal_menu.visible = False
+        journal_panel.visible = False
+
+        page.update()
+
+    journal_menu = create_journal_menu(
+        close_journal,
+        save_journal,
+        get_journal_list,
+        delete_journal_entry,
+    )
+
+    journal_menu.visible = False
+
+    # Container pembungkus jurnal.
+    # Ikut disembunyikan agar tidak menghalangi tombol dashboard.
+    journal_panel = ft.Container(
+        content=journal_menu,
+        left=0,
+        top=0,
+        bottom=0,
+        width=320,
+        visible=False,
+    )
+
+    # ===== MENU PET =====
+    menu_visible = False
+
+    def toggle_menu(e=None):
+        nonlocal menu_visible
+
+        menu_visible = not menu_visible
+
+        task_button.visible = menu_visible
+        journal_button.visible = menu_visible
+        mood_button.visible = menu_visible
+
+        pet_stack.update()
+
+    task_button = ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Icon(
+                    ft.Icons.CHECKLIST,
+                    size=35,
+                    color="#FFFFFF",
+                ),
+                ft.Text(
+                    "Tugas",
+                    color="#FFFFFF",
+                    weight=ft.FontWeight.BOLD,
+                ),
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=5,
+        ),
+        width=85,
+        height=85,
+        bgcolor="#263328",
+        border_radius=50,
+        shadow=ft.BoxShadow(
+            blur_radius=8,
+            spread_radius=2,
+            color="#80000000",
+        ),
+        alignment=ft.Alignment.CENTER,
+        left=0,
+        top=80,
+        visible=False,
+    )
+
+    journal_button = ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Icon(
+                    ft.Icons.EDIT_NOTE,
+                    size=35,
+                    color="#FFFFFF",
+                ),
+                ft.Text(
+                    "Jurnal",
+                    color="#FFFFFF",
+                    weight=ft.FontWeight.BOLD,
+                ),
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=5,
+        ),
+        width=85,
+        height=85,
+        bgcolor="#263328",
+        border_radius=50,
+        shadow=ft.BoxShadow(
+            blur_radius=8,
+            spread_radius=2,
+            color="#80000000",
+        ),
+        alignment=ft.Alignment.CENTER,
+        left=0,
+        top=250,
+        visible=False,
+        on_click=open_journal,
+    )
+
+    mood_button = ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Icon(
+                    ft.Icons.MOOD,
+                    size=35,
+                    color="#FFFFFF",
+                ),
+                ft.Text(
+                    "Mood",
+                    color="#FFFFFF",
+                    weight=ft.FontWeight.BOLD,
+                ),
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=5,
+        ),
+        width=85,
+        height=85,
+        bgcolor="#263328",
+        border_radius=50,
+        shadow=ft.BoxShadow(
+            blur_radius=8,
+            spread_radius=2,
+            color="#80000000",
+        ),
+        alignment=ft.Alignment.CENTER,
+        right=0,
+        top=170,
+        visible=False,
+    )
+
+    # ===== PET STACK =====
+    pet_stack = ft.Stack(
+        width=500,
+        height=350,
+        alignment=ft.Alignment.CENTER,
+        controls=[
+            ft.Container(
+                content=pet_view.control,
+                width=360,
+                height=320,
+                alignment=ft.Alignment.CENTER,
+                on_click=toggle_menu,
+            ),
+            task_button,
+            journal_button,
+            mood_button,
+        ],
+    )
+
+    # ===== REST REMINDER BANNER =====
+    def confirm_break(e=None):
+        controller.confirm_break(e)
+        save_data(data)
+
+    def close_rest_banner(e=None):
+        # Banner disembunyikan sementara.
+        # Akumulasi fokus tidak direset.
+        rest_banner.visible = False
+        rest_banner.update()
+
+    
+    rest_banner = ft.Container(
+        visible=False,
+        width=480,
+        bgcolor="#4D5A48",
+        border=ft.Border.all(5, "#94BD83"),
+        border_radius=16,
+        padding=12,
+        shadow=ft.BoxShadow(
+            blur_radius=15,
+            spread_radius=2,
+            color="#66000000",
+            offset=ft.Offset(0, 5),
+        ),
+        content=ft.Column(
+            controls=[
+                # Header
+                ft.Row(
+                    controls=[
+                        ft.Text(
+                            "Rest Reminder",
+                            size=18,
+                            weight=ft.FontWeight.BOLD,
+                            color="#FFFFFF",
+                        ),
+                        ft.IconButton(
+                            icon=ft.Icons.CLOSE,
+                            icon_color="#FFFFFF",
+                            icon_size=24,
+                            on_click=close_rest_banner,
+                        ),
+                    ],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
+
+                ft.Divider(
+                    height=1,
+                    thickness=1,
+                    color="#94BD83",
+                ),
+
+                # Judul utama
+                ft.Container(
+                    content=ft.Text(
+                        "Waktunya istirahat!",
+                        size=34,
+                        weight=ft.FontWeight.BOLD,
+                        color="#FFFFFF",
+                    ),
+                    margin=ft.Margin.only(top=-7, bottom=-10),
+                ),
+
+                # Timer istirahat
+                ft.Container(
+                    content=ft.Text(
+                        "05:00",
+                        size=50,
+                        font_family="BebasNeue",
+                        color="#FFFFFF",
+                    ),
+                    margin=ft.Margin.only(top=-7, bottom=-10),
+                ),
+
+                ft.Container(
+                    content=ft.Text(
+                        "Jangan lupa istirahat, energi perlu diisi ulang!",
+                        size=13,
+                        color="#FFFFFF",
+                    ),
+                margin=ft.Margin.only(top=-7, bottom=-10),
+                ),
+
+                # Saran aktivitas
+                ft.Container(
+                    width=float("inf"),
+                    bgcolor="#263329",
+                    border_radius=12,
+                    padding=10,
+                    content=ft.Column(
+                        controls=[
+                            ft.Text(
+                                "Saran aktivitas:",
+                                size=13,
+                                weight=ft.FontWeight.BOLD,
+                                color="#FFFFFF",
+                            ),
+                            ft.Text(
+                                "• Minum air putih\n"
+                                "• Istirahatkan mata\n"
+                                "• Lakukan peregangan\n"
+                                "• Ambil jeda singkat",
+                                size=12,
+                                color="#FFFFFF",
+                            ),
+                        ],
+                        spacing=3,
+                    ),
+                    margin=ft.Margin.only(top=10, bottom=-10),
+                ),
+
+                # Tombol konfirmasi
+                ft.Row(
+                    controls=[
+                        ft.Button(
+                            content=ft.Text(
+                                "Sudah istirahat!",
+                                size=13,
+                                weight=ft.FontWeight.BOLD,
+                            ),
+                            on_click=confirm_break,
+                            style=ft.ButtonStyle(
+                                bgcolor="#94BD83",
+                                color="#263329",
+                                shape=ft.RoundedRectangleBorder(radius=20),
+                                padding=ft.Padding.symmetric(
+                                    horizontal=22,
+                                    vertical=10,
+                                ),
+                            ),
+                        ),
+                    ],
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    margin=ft.Margin.only(top=15, bottom=0),
+                ),
+            ],
+            spacing=5,
+            tight=True,
+        ),
+    )
+
+    # ===== CONTROLLER FOCUS DAN PET =====
+    def on_rest_changed(is_rest):
+        rest_banner.visible = is_rest
+
+    controller = PetFocusController(
+        page,
+        data,
+        ui_state,
+        pet_view,
+        focus_card,
+        on_rest_changed=on_rest_changed,
+    )
+    # Pesan deadline ditampilkan di bubble panda saat state IDLE.
+    controller.idle_message = deadline_message or STATE_MESSAGES["idle"]
+
+    # ===== HANDLER FOCUS =====
+    def start_focus(e=None):
+        controller.on_start(e)
+        save_data(data)
+
+    def end_focus(e=None):
+        controller.on_end(e)
+        save_data(data)
+
+    focus_card.start_button.on_click = start_focus
+    focus_card.end_button.on_click = end_focus
+
+    # ===== KONTEN DASHBOARD =====
+    content = ft.Column(
+        controls=[
+            # PetView sudah berisi bubble, gambar, glow,
+            # platform, dan teks petunjuk.
+            pet_stack,
+
+            ft.Container(
+                content=focus_card.control,
+                margin=ft.Margin.only(top=80),
+            ),
+        ],
+        spacing=8,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        alignment=ft.MainAxisAlignment.CENTER,
+    )
+
+    # ===== DASHBOARD STACK =====
+    dashboard_stack = ft.Stack(
+        expand=True,
+        controls=[
+            create_background_pattern(),
+
+            ft.Container(
+                content=content,
+                expand=True,
+                alignment=ft.Alignment.CENTER,
+                padding=20,
+            ),
+
+            # Panel jurnal berada di atas dashboard,
+            # tetapi tidak aktif saat disembunyikan.
+            journal_panel,
+
+            ft.Container(
+                content=rest_banner,
+                alignment=ft.Alignment.TOP_CENTER,
+                top=20,
+                left=0,
+                right=0,
+            ),
         ],
     )
 
     dashboard = ft.Container(
-        content=ft.Stack(
-            expand=True,
-            controls=[
-                background_pattern,
-                ft.Container(
-                    content=content,
-                    expand=True,
-                    alignment=ft.Alignment.CENTER,
-                ),
-            ],
-        ),
+        content=dashboard_stack,
         expand=True,
         width=float("inf"),
-        bgcolor="#313E2D",
-        padding=20,
+        bgcolor=BG_COLOR,
+        padding=0,
     )
 
-    return dashboard
+    return dashboard, reminder_text, controller
