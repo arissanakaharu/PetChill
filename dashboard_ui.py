@@ -32,11 +32,48 @@ def create_background_pattern():
     )
 
 
-def create_dashboard(page, deadline_message, data):
+def create_dashboard(
+    page=None,
+    deadline_message=None,
+    data=None,
+    pet_view=None,
+    focus_card=None,
+    extra_controls=None,
+):
+    if page is None:
+        pet_view = pet_view or PetView()
+        focus_card = focus_card or FocusCard()
+        controls = [pet_view.control, focus_card.control]
+        if extra_controls:
+            controls.extend(extra_controls)
+        return ft.Container(
+            expand=True,
+            width=float("inf"),
+            bgcolor=BG_COLOR,
+            padding=0,
+            content=ft.Stack(
+                expand=True,
+                controls=[
+                    create_background_pattern(),
+                    ft.Container(
+                        expand=True,
+                        alignment=ft.Alignment.CENTER,
+                        padding=20,
+                        content=ft.Column(
+                            controls=controls,
+                            spacing=22,
+                            tight=True,
+                            alignment=ft.MainAxisAlignment.CENTER,
+                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                        ),
+                    ),
+                ],
+            ),
+        )
 
     # ===== PET DAN FOCUS TRACKER =====
-    pet_view = PetView()
-    focus_card = FocusCard()
+    pet_view = pet_view or PetView()
+    focus_card = focus_card or FocusCard()
 
     ui_state = {
         "is_journaling": False,
@@ -150,8 +187,8 @@ def create_dashboard(page, deadline_message, data):
             color="#80000000",
         ),
         alignment=ft.Alignment.CENTER,
-        left=0,
-        top=80,
+        left=12,
+        top=100,
         visible=False,
     )
 
@@ -183,8 +220,8 @@ def create_dashboard(page, deadline_message, data):
             color="#80000000",
         ),
         alignment=ft.Alignment.CENTER,
-        left=0,
-        top=250,
+        left=12,
+        top=245,
         visible=False,
         on_click=open_journal,
     )
@@ -217,22 +254,22 @@ def create_dashboard(page, deadline_message, data):
             color="#80000000",
         ),
         alignment=ft.Alignment.CENTER,
-        right=0,
-        top=170,
+        right=12,
+        top=172,
         visible=False,
     )
 
     # ===== PET STACK =====
     pet_stack = ft.Stack(
-        width=500,
-        height=350,
+        width=520,
+        height=396,
         alignment=ft.Alignment.CENTER,
         controls=[
             ft.Container(
                 content=pet_view.control,
-                width=360,
-                height=320,
-                alignment=ft.Alignment.CENTER,
+                width=500,
+                height=396,
+                alignment=ft.Alignment.TOP_CENTER,
                 on_click=toggle_menu,
             ),
             task_button,
@@ -415,13 +452,10 @@ def create_dashboard(page, deadline_message, data):
             # PetView sudah berisi bubble, gambar, glow,
             # platform, dan teks petunjuk.
             pet_stack,
-
-            ft.Container(
-                content=focus_card.control,
-                margin=ft.Margin.only(top=80),
-            ),
+            focus_card.control,
         ],
-        spacing=8,
+        spacing=22,
+        tight=True,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         alignment=ft.MainAxisAlignment.CENTER,
     )
