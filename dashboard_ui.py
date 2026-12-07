@@ -74,8 +74,9 @@ def create_dashboard(page, deadline_message, data):
         journal_visible = not journal_visible
         journal_menu.visible = journal_visible
         journal_panel.visible = journal_visible
+        ui_state["is_journaling"] = journal_visible
 
-        page.update()
+        controller.refresh()
 
     def close_journal(e=None):
         nonlocal journal_visible
@@ -83,8 +84,9 @@ def create_dashboard(page, deadline_message, data):
         journal_visible = False
         journal_menu.visible = False
         journal_panel.visible = False
+        ui_state["is_journaling"] = False
 
-        page.update()
+        controller.refresh()
 
     journal_menu = create_journal_menu(
         close_journal,
@@ -451,21 +453,6 @@ def create_dashboard(page, deadline_message, data):
         ],
     )
 
-
-def create_dashboard(pet_view=None, focus_card=None, extra_controls=None):
-    pet_view = pet_view or PetView()
-    focus_card = focus_card or FocusCard()
-
-    controls = [pet_view.control, focus_card.control]
-    if extra_controls:
-        controls.extend(extra_controls)
-
-    content = ft.Column(
-        controls=controls,
-        spacing=24,
-        alignment=ft.MainAxisAlignment.CENTER,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-    )
 
     dashboard = ft.Container(
         content=dashboard_stack,
