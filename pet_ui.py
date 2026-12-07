@@ -11,7 +11,7 @@ STAGE_HEIGHT = 272    # tinggi area pet
 PET_SIZE = 340        # ukuran gambar pet_idle (432x432)
 PET_ALT_SIZE = 302    # ukuran gambar state lain (384x384) agar skala piksel sama
 GLOW_COLOR = "#59465342"
-PLATFORM_COLOR = "#465342"
+PLATFORM_COLOR = "#465342" 
 HINT_BG_COLOR = "#6F8468"
 HINT_TEXT_COLOR = "#0E140D"
 
