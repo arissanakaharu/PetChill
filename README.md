@@ -88,25 +88,50 @@ Hasil yang baik berakhir dengan `OK`.
 
 ## Struktur proyek
 
+Setiap fitur punya dua file: `<fitur>.py` berisi logikanya (aturan dan perhitungan), dan `<fitur>_ui.py` berisi tampilannya di Flet. Semua file ada di root repo supaya mudah dibaca dan dijalankan lewat Docker.
+
 ```
 PetChill/
-|-- main.py           # merakit halaman utama dan menghubungkan semua fitur
-|-- storage.py        # membaca dan menyimpan data JSON
-|-- state.py          # sinyal UI sementara antarfitur (tidak disimpan)
-|-- tasks.py          # task manager
-|-- mood.py           # mood check-in
-|-- journal.py        # jurnal
-|-- focus.py          # focus tracker
-|-- reminder.py       # pengingat istirahat
-|-- pet.py            # logika state dan gambar virtual pet
-|-- assets/           # GIF pet (pet_idle, pet_listening, pet_happy, pet_rest)
-|-- data/             # file JSON lokal (tidak di-commit)
-|-- tests/            # tes unittest
+|-- main.py               # titik masuk: memuat data, membuat dashboard, menjalankan aplikasi
+|-- dashboard_ui.py       # merakit layar utama: latar, pet, bubble, kartu fokus, menu dan panel
+|
+|-- tasks.py              # logika tugas: tambah, selesai, hapus, urutan prioritas
+|-- tasks_ui.py           # panel Tugas
+|-- mood.py               # logika mood check-in
+|-- mood_ui.py            # panel Mood
+|-- journal.py            # logika jurnal: tambah, hapus, urutan terbaru
+|-- journal_ui.py         # panel Jurnal
+|-- focus.py              # logika focus tracker: sesi, total fokus, ambang istirahat
+|-- focus_ui.py           # timer fokus dan penghubung ke state pet
+|-- pet.py                # logika state pet (Idle, Listening, Happy, Rest) dan nama GIF
+|-- pet_ui.py             # pesan bubble dan pemilihan gambar pet
+|-- reminder.py           # pengingat istirahat
+|-- deadline_reminder.py  # pengingat tenggat tugas
+|-- storage.py            # membaca dan menyimpan data JSON
+|
+|-- assets/               # GIF pet, gambar latar, font
+|-- data/                 # file JSON lokal (tidak di-commit)
+|-- tests/                # tes unittest untuk logika
 |-- Dockerfile
 |-- docker-compose.yaml
 |-- requirements.txt
+|-- .dockerignore
+|-- .gitignore
 `-- README.md
 ```
+
+### Alur data
+
+```
+tampilan (*_ui.py)  ->  logika (*.py)  ->  storage.py  ->  data/*.json
+```
+
+### Aturan yang kami jaga
+
+- **Logika murni:** file logika menerima `data` (dictionary) dan waktu (`now`), lalu mengembalikan `data` yang sudah diperbarui. Tidak ada Flet dan tidak ada baca atau tulis file di dalamnya, sehingga mudah diuji.
+- **Satu pintu ke file:** hanya `storage.py` yang menyentuh file JSON.
+- **Tampilan tidak menghitung aturan:** file `*_ui.py` hanya memanggil fungsi logika dan menampilkan hasilnya.
+- **Prioritas state pet:** Rest, lalu Listening, lalu Happy, lalu Idle (lihat `pet.py`).
 
 Logika tiap fitur dibuat sebagai fungsi murni (menerima `data` dan `now`, mengembalikan `data`), tanpa impor Flet dan tanpa membaca atau menulis file, sehingga mudah diuji.
 
@@ -121,7 +146,7 @@ Logika tiap fitur dibuat sebagai fungsi murni (menerima `data` dan `now`, mengem
 
 | Nama | Tanggung jawab |
 |---|---|
-| Hanun | Focus tracker, virtual pet, aset gambar |
+| Hanun| Focus tracker, virtual pet, aset gambar |
 | Lindsay | Journal, rest reminder |
 | Nicholas | Task manager, mood check-in |
 | Bersama | Desain UI/UX, dokumentasi |
@@ -132,7 +157,7 @@ Setiap fitur dikerjakan di branch sendiri (misalnya `feature/journal`), digabung
 
 
 
-## Demo
+## Video Demo
 
 [Belum Tersedia]
 
