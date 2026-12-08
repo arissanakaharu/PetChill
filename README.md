@@ -148,7 +148,7 @@ Logika tiap fitur dibuat sebagai fungsi murni (menerima `data` dan `now`, mengem
 |---|---|
 | Hanun| Mengerjakan fitur focus tracker, virtual pet, dan membuat aset gambar panda |
 | Lindsay | Membuat fitur journal, rest reminder, dan mengedit video demo |
-| Nicholas | Mengerjakan fitur ask manager dan mood check-in |
+| Nicholas | Mengerjakan fitur task manager dan mood check-in |
 | Bersama | Desain UI/UX dan dokumentasi |
 
 ## Alur kerja tim
