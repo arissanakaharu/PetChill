@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 import flet as ft
 
@@ -24,6 +24,16 @@ FILTER_OPTIONS = (
     (True, "Selesai"),
     (None, "Semua"),
 )
+
+
+def _extract_picked_date(val):
+    if isinstance(val, datetime):
+        if val.tzinfo is not None:
+            val = val.astimezone()
+        return (val + timedelta(hours=12)).date()
+    if isinstance(val, date):
+        return val
+    return None
 
 
 def format_task_deadline(deadline_str, now=None):
@@ -107,9 +117,9 @@ def create_tasks_menu(
 
     def on_date_picked(e):
         nonlocal selected_date
-        val = e.control.value
-        if val is not None:
-            selected_date = val.date() if isinstance(val, datetime) else val
+        picked = _extract_picked_date(e.control.value)
+        if picked is not None:
+            selected_date = picked
             update_deadline_labels()
 
     def on_time_picked(e):
