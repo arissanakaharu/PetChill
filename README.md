@@ -20,6 +20,7 @@ Banyak aplikasi produktivitas menekankan berapa banyak tugas yang selesai. PetCh
 | Fitur | Keterangan |
 |---|---|
 | Task Manager | Menambah to do list lalu pet mengurutkan berdasarkan skala prioritas, meringankan beban pengguna agar tugas menumpuk tidak terasa memberatkan |
+| Deadline Reminder | Mengingatkan user tentang deadline tugas sesuai yang ditambahkan di task manager dengan kata-kata ala gen-z |
 | Mood Check-in | Opsional (Happy, Okay, Tired, Stressed); hanya mengubah teks sapaan, tanpa skor atau diagnosis |
 | Journal | Tulis, simpan, tampilkan, dan hapus catatan beserta tanggal dan waktu |
 | Focus Tracker | Mulai dan akhiri sesi fokus; total fokus sejak istirahat terakhir dihitung otomatis |
