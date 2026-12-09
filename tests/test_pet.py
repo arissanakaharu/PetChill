@@ -1,4 +1,5 @@
 import unittest
+import os
 from datetime import datetime, timedelta
 
 import focus
@@ -80,9 +81,21 @@ class TestResolvePetState(unittest.TestCase):
 
 class TestPetImage(unittest.TestCase):
     def test_each_state_has_its_image(self):
+        expected = {
+            "idle": "pet_idle.gif",
+            "listening": "listening.gif",
+            "happy": "happy.gif",
+            "rest": "sleep.gif",
+        }
+        for state, filename in expected.items():
+            with self.subTest(state=state):
+                self.assertEqual(pet.get_pet_image(state), filename)
+
+    def test_image_files_exist(self):
         for state in ("idle", "listening", "happy", "rest"):
             with self.subTest(state=state):
-                self.assertEqual(pet.get_pet_image(state), "pet_%s.gif" % state)
+                path = os.path.join("assets", pet.get_pet_image(state))
+                self.assertTrue(os.path.exists(path), path)
 
     def test_unknown_state_falls_back_to_idle(self):
         self.assertEqual(pet.get_pet_image("apa-saja"), "pet_idle.gif")
