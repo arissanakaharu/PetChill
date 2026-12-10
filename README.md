@@ -1,6 +1,6 @@
-# PetChill 🐼
+# PetChill 🐼 
 
-Teman belajar virtual untuk mahasiswa: membantu mengelola tugas kuliah, mencatat suasana hati, menulis jurnal, dan **pengingat untuk beristirahat**. Proyek akhir kelompok mata kuliah DDP 1.
+Teman belajar virtual untuk mahasiswa: membantu mengelola tugas kuliah, mencatat suasana hati, menulis jurnal, dan **pengingat untuk beristirahat**. Proyek akhir **KELOMPOK 1** mata kuliah DDP 1 kelas E.
 
 > PetChill adalah prototipe pendamping aktivitas, bukan alat medis dan bukan sistem pengukur burnout.
 
@@ -147,9 +147,9 @@ Logika tiap fitur dibuat sebagai fungsi murni (menerima `data` dan `now`, mengem
 
 | Nama | Tanggung jawab |
 |---|---|
-| Hanun| Mengerjakan fitur focus tracker, virtual pet, dan membuat aset gambar panda |
-| Lindsay | Membuat fitur journal, rest reminder, deadline reminder, dan mengedit video demo |
-| Nicholas | Mengerjakan fitur task manager dan mood check-in |
+| Hanunnisa Nurzahra Putri Diar (2606748364)| Mengerjakan fitur focus tracker, virtual pet, dan membuat aset gambar panda |
+| Lindsay Marzia Budiman (2606748540) | Membuat fitur journal, rest reminder, deadline reminder, dan mengedit video demo |
+| Nicholas Raphael Immanuel (2606806061) | Mengerjakan fitur task manager dan mood check-in |
 | Bersama | Desain UI/UX dan dokumentasi |
 
 ## Alur kerja tim
