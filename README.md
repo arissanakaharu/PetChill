@@ -1,7 +1,8 @@
 # PetChill 🐼 
 
-Teman belajar virtual untuk mahasiswa: membantu mengelola tugas kuliah, mencatat suasana hati, menulis jurnal, dan **pengingat untuk beristirahat**. Proyek akhir **KELOMPOK 1** mata kuliah DDP 1 kelas E.
+Proyek akhir **KELOMPOK 1** mata kuliah DDP 1 kelas E.
 
+Teman belajar virtual untuk mahasiswa: membantu mengelola tugas kuliah, mencatat suasana hati, menulis jurnal, dan **pengingat untuk beristirahat**.
 > PetChill adalah prototipe pendamping aktivitas, bukan alat medis dan bukan sistem pengukur burnout.
 
 ## Tentang
@@ -160,7 +161,7 @@ Setiap fitur dikerjakan di branch sendiri (misalnya `feature/journal`), digabung
 
 ## Video Demo
 
-[Belum Tersedia]
+https://youtu.be/B0ywmbsbcVQ?si=pAa6Ide2CpPs17al
 
 ## Yang sengaja tidak dikerjakan (MVP)
 
